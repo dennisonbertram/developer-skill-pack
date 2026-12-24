@@ -57,6 +57,7 @@ Suggested permissions: allowlist only `chief list|screen|watch|label|notify`; le
 
 | Skill | Description |
 |-------|-------------|
+| **shipper** | Turn an idea into a spec that any agent can build from: research, adversarially reviewed user stories, scope, mockups, a working prototype tested with the UX skills, PRD, architecture and build steps. Asks about anything open to more than one interpretation, then tests the result on a fresh agent. Run `/shipper <idea>`; add `--auto` for no questions or `--approve` for approval pauses. |
 | **setup-repo** | Scaffold a repo with GitHub issue templates, PR template, TDD hooks, process docs, and CI configuration. |
 | **debug** | Deterministic 7-phase debugging workflow — symptom capture through regression test commit. |
 | **regression-guard** | Post-fix test-coverage analysis — generates unit and regression tests, audits how the bug could have been caught earlier. |
@@ -593,6 +594,10 @@ developer-skill-pack/
 │   │   ├── agents/                    # 14 agent definitions
 │   │   ├── schemas/                   # JSON Schema output contracts
 │   │   └── templates/
+│   ├── shipper/                       # Idea → researched, prototyped, build-ready spec
+│   │   ├── SKILL.md
+│   │   ├── references/                # Required contents of each spec file
+│   │   └── scripts/                   # check_spec.py: story-to-build-step consistency check
 │   ├── deploy-check/                   # Version fingerprinting for deploy verification
 │   │   └── SKILL.md
 │   ├── mine-transcripts/               # Session transcript mining

@@ -15,7 +15,7 @@
     {
       "title": "Development Process",
       "description": "TDD workflow, debugging, regression testing, and repo scaffolding.",
-      "skills": ["setup-repo", "debug", "regression-guard", "research-spike"]
+      "skills": ["shipper", "setup-repo", "debug", "regression-guard", "research-spike"]
     },
     {
       "title": "Web",
