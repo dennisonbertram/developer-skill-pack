@@ -6,6 +6,8 @@ section only after stating why it does not apply.
 
 ## SPEC.md (master document)
 
+Put `Status: Ready to build` or `Status: Blocked` and the reasons under the title.
+
 1. **What this is:** the product, its users and its main job, in one paragraph.
 2. **How to use this folder:** reading order, with a link to every other file.
 3. **Which source wins:** the PRD decides behavior. `design.md` and the prototype
@@ -37,6 +39,7 @@ Total Stories: {count}
 |---|---|---|
 
 ## Story Dependency Graph
+{which stories must happen before others}
 
 ## All Stories
 
@@ -60,6 +63,7 @@ Total Stories: {count}
 - {Case}: {what happens}
 
 ## Redundancy Candidates
+- {goals with several routes, information shown in several places, or "none found"}
 
 ## Gaps & Recommendations
 ```
@@ -113,7 +117,8 @@ accounts, keys and domains, with the step that first needs each.
 
 ## trace.csv
 
-One row for each v1 story. Separate several IDs with semicolons. Use `ALL` as
+Exactly one row for each v1 story. Each requirement in a row must also be listed
+under **Requirements** in one of that row's build steps. Separate several IDs with semicolons. Use `ALL` as
 the story for work that serves the whole product, such as setup or security. The
 views cell may be empty only in `ALL` rows.
 

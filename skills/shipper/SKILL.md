@@ -21,15 +21,22 @@ that it would have to guess (step 10).
 
 | Option | Default | Effect |
 |---|---|---|
-| `--auto` | off | Ask nothing. Take the recommended reading of every ambiguity and record it as an assumption. |
-| `--approve` | off | Also pause for approval after the brief (step 4) and after the prototype (step 8). |
+| `--auto` | off | Ask nothing at any step. Take the recommended reading of every ambiguity and record it as an assumption. |
+| `--approve` | off | Also pause for approval of the brief and scope (end of step 5), the design direction (step 6) and the prototype (end of step 8). |
 | `--out DIR` | `~/develop/product-specs/<slug>` if `~/develop` exists, otherwise `~/product-specs/<slug>` | Where the spec folder goes. |
 
 By default Shipper asks questions but never waits for approval. Asking resolves
 what the user means. It is not a request for permission to continue.
 
-With no idea given, ask for one. If the folder already holds a `state.md`,
-resume from the first unfinished step.
+`--auto` overrides every instruction to ask or wait, here and in the skills and
+subagents Shipper uses. If something needs a person, such as a login, record it
+as an open item and continue with the rest. If `--auto` and `--approve` are given
+together, or there is no idea, say so and stop.
+
+**Choosing the folder.** If it does not exist or is empty, create it. If it holds
+a `state.md` whose first line is `# Shipper run`, resume from the first
+unfinished step. If it holds anything else, leave it alone and use a new sibling
+folder with a number added.
 
 ## Rules for the whole run
 
@@ -49,8 +56,9 @@ resume from the first unfinished step.
   as `### REQ-001: Reset a password`.
 - **Limit loops.** Each review has at most two fix rounds. After that, list what
   remains in `decisions.md` and move on.
-- **Stay local.** The folder is its own git repository with no remote. Do not
-  file issues, push, deploy or buy anything. Prototype integrations are fakes.
+- **Stay local.** The folder is its own git repository with no remote. Write only
+  inside it, and run its git commands as `git -C <spec folder>`. Do not file
+  issues, push, deploy or buy anything. Prototype integrations are fakes.
 
 ## Folder
 
@@ -79,7 +87,7 @@ any of these files. It lists the required contents of each one.
 
 ### 1. Intake
 
-Create the folder and run `git init`. If the idea extends an existing product,
+Create the folder, its git repository and `state.md` (first line `# Shipper run`). If the idea extends an existing product,
 read that repository for context, but keep the output in the separate folder.
 Record its path and commit.
 
@@ -194,10 +202,10 @@ the prototype's URL, in this order:
 
 | Review | How to run it here |
 |---|---|
-| `ux-walker` | Walk all stories with `--full`. Stop after the findings: skip its fix agents, GitHub issues and merges (its steps 2c, 2d and phase 3). |
+| `ux-walker` | Walk all stories with `--full`. Its planning agent is read-only, so have it return the walk plan and write `walk-plan.json` yourself. Stop after the findings: skip its fix agents, GitHub issues and merges (its steps 2c, 2d and phase 3). |
 | `ux-flow` | Pass `--no-issues`. |
-| `ux-visual` | Pass `--no-implement --no-second-opinion`. The second flag avoids paid external models. |
-| `naive-explorer` agent | One run per main job, with a goal and a persona. Never give it steps, the spec or the code. |
+| `ux-visual` | Pass `--no-implement --no-second-opinion`. The second flag avoids paid external models, but its inspectors do not see the flag: delete the "Second opinions" item from each inspector prompt, and use only its internal judges. |
+| `naive-explorer` agent | One run per main job, with a goal, a persona, the URL, its own browser session name, and an output path in `docs/naive-explorer/`. Never give it steps, the spec or the code. Tell it to install nothing. |
 
 If one is not installed, have a fresh subagent do the same job in a browser and
 say so in the final report.
@@ -211,11 +219,13 @@ Then start fresh adversarial reviewers with two questions. Can each v1 story be
 completed in the prototype, with evidence? What is still missing, confusing or
 unnecessary? Fix what holds up, and re-check only what changed.
 
-Finish with `pixel-perfect` on every view, at every supported width and in every
-state. It comes last because earlier fixes move the layout.
-
 Ask any product questions collected since step 5. With `--approve`, show the
-prototype and wait.
+prototype and wait. Put every change that results into the prototype, catalog,
+mockups and brief, then walk the affected stories again.
+
+Finish with `pixel-perfect` on every view, at every supported width and in every
+state. It comes last because earlier changes move the layout. It fixes what it
+finds directly, but the limit of two rounds applies here too.
 
 ### 9. Write the spec
 
@@ -254,21 +264,28 @@ is unclear.
 
 Fix all blocking and wrong-product items. If one is a product decision, sort it
 as in step 5 and ask the user if needed. Repeat with new subagents, at most twice
-in total. Anything left goes under "Open items" in `SPEC.md`.
+in total. If an answer changes behavior or appearance, update the prototype,
+catalog and mockups too, and walk the affected stories again.
+
+Anything left goes under "Open items" in `SPEC.md`. Set the status at the top of
+`SPEC.md` to `Ready to build`, or to `Blocked` with the reasons if any blocking
+or wrong-product item remains.
 
 ### 11. Deliver
 
-Run the consistency check once more if files changed, and commit. Stop the
-servers you started. Save or back up the folder as the user's instructions
-require, then open `SPEC.md` and the prototype, and reveal the folder.
+Run the consistency check once more if files changed, and commit. Save or back
+up the folder as the user's instructions require. Open `SPEC.md` and the
+prototype, and reveal the folder. Leave the prototype's server running if it
+needs one, and say how to stop it. Stop everything else you started.
 
 Report, in plain words:
 
+- whether the spec is ready to build or blocked, and by what
 - what the product is, and what v1 includes and leaves out
 - where the folder is, and the command that runs the prototype
 - the assumptions Shipper made that the user is most likely to disagree with
 - the handoff test result, and what is still open or was not checked
-- the instruction to give the building agent: `Read SPEC.md and build STEP-01.`
+- if it is ready, the instruction to give the building agent: `Read SPEC.md and build STEP-01.`
 
 ## Products without a graphical interface
 
@@ -276,5 +293,6 @@ For a CLI, API or library, a VIEW is a command, endpoint group or public module.
 Mockups become example sessions or request and response pairs. The prototype is a
 stub that returns realistic output. In step 8, replace the UX skills with fresh
 subagents who get a goal and the user-facing help text, and try to finish the
-job. For a native app, use a web prototype for flow, and specify platform
+job. Wherever a step mentions a browser, run the stub in a terminal instead. For
+a native app, use a web prototype for flow, and specify platform
 behavior such as windows, menus, permissions and gestures in the PRD.
